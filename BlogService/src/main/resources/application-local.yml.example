@@ -19,6 +19,7 @@ blog:
     qq-info-key: your-tianqi-qq-info-key
   storage:
     type: local
+    prefix: test-blog
   cos:
     secret-id: ""
     secret-key: ""

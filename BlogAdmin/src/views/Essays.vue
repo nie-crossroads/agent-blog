@@ -31,6 +31,10 @@ function open(row?: any) {
   visible.value = true
 }
 async function save() {
+  if (!form.content.trim()) {
+    ElMessage.warning('请填写内容')
+    return
+  }
   await adminApi.saveEssay({ ...form })
   ElMessage.success('已保存')
   visible.value = false

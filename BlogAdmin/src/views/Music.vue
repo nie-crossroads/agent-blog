@@ -158,8 +158,8 @@ onMounted(load)
               v-model="form.status"
               :active-value="1"
               :inactive-value="0"
-              active-text="前台显示"
-              inactive-text="前台不显示"
+              active-text="显示"
+              inactive-text="隐藏"
             />
           </el-form-item>
         </el-form>

@@ -56,7 +56,7 @@ public class AdminPersonalController {
     }
 
     @PostMapping("/essays")
-    public ResponseEntity<Long> saveEssay(@RequestBody EssaySaveRequest req) {
+    public ResponseEntity<Long> saveEssay(@Valid @RequestBody EssaySaveRequest req) {
         Essay essay = new Essay();
         essay.setId(req.getId());
         essay.setContent(req.getContent());
@@ -80,7 +80,7 @@ public class AdminPersonalController {
     }
 
     @PostMapping("/records")
-    public ResponseEntity<Long> saveRecord(@RequestBody RecordSaveRequest req) {
+    public ResponseEntity<Long> saveRecord(@Valid @RequestBody RecordSaveRequest req) {
         Record record = new Record();
         record.setId(req.getId());
         record.setCategoryId(req.getCategoryId());

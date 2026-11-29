@@ -68,6 +68,8 @@ public enum ErrorCode {
     MUSIC_URL_TOO_LONG(HttpStatus.BAD_REQUEST, "323261", "播放地址不能超过80个字符"),
     MUSIC_COVER_TOO_LONG(HttpStatus.BAD_REQUEST, "323262", "封面地址不能超过100个字符"),
     MUSIC_EXISTS(HttpStatus.CONFLICT, "323263", "这首歌已添加"),
+    CATEGORY_REQUIRED(HttpStatus.BAD_REQUEST, "323264", "请选择分类"),
+    HAPPEN_TIME_REQUIRED(HttpStatus.BAD_REQUEST, "323265", "请填写发生时间"),
 
     COS_UPLOAD_FAILED(HttpStatus.BAD_GATEWAY, "323302", "文件上传失败"),
     COS_DELETE_FAILED(HttpStatus.BAD_GATEWAY, "323303", "文件删除失败"),

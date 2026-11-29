@@ -1,5 +1,6 @@
 package com.blog.dto;
 
+import com.blog.validation.RequiredText;
 import lombok.Data;
 
 import java.util.List;
@@ -7,6 +8,7 @@ import java.util.List;
 @Data
 public class EssaySaveRequest {
     private Long id;
+    @RequiredText(message = "请填写内容")
     private String content;
     private Integer status;
     private String ip;

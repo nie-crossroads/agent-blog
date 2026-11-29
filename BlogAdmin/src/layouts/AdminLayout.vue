@@ -10,6 +10,7 @@ import Settings from '@vicons/tabler/es/Settings'
 import { useAuthStore } from '@/stores/auth'
 import { THEME_COLORS, useThemeStore } from '@/stores/theme'
 import { findMenuLeaf, menus } from './menus'
+import UploadProgress from '@/components/UploadProgress.vue'
 import avatarImg from '@/assets/siteAvatar.jpg'
 
 const route = useRoute()
@@ -140,6 +141,7 @@ function onAvatarCommand(command: string) {
       <el-main class="main">
         <RouterView />
       </el-main>
+      <UploadProgress />
     </el-container>
   </el-container>
 

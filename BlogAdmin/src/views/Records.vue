@@ -37,6 +37,19 @@ function open(row?: any) {
   visible.value = true
 }
 async function save() {
+  if (form.categoryId == null) {
+    ElMessage.warning('请选择分类')
+    return
+  }
+  const happenTime = String(form.happenTime ?? '').trim()
+  if (!happenTime || Number.isNaN(Number(happenTime))) {
+    ElMessage.warning('请填写发生时间')
+    return
+  }
+  if (!form.content.trim()) {
+    ElMessage.warning('请填写内容')
+    return
+  }
   await adminApi.saveRecord({ ...form })
   ElMessage.success('已保存')
   visible.value = false

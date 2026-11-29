@@ -2,6 +2,8 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
 
+const apiTarget = process.env.BLOG_API_TARGET || 'http://127.0.0.1:8080/agent-blog/server'
+
 export default defineConfig({
   plugins: [vue()],
   resolve: {
@@ -14,11 +16,11 @@ export default defineConfig({
     port: 80,
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8080/agent-blog/server',
+        target: apiTarget,
         changeOrigin: true,
       },
       '/uploads': {
-        target: 'http://127.0.0.1:8080/agent-blog/server',
+        target: apiTarget,
         changeOrigin: true,
       },
     },

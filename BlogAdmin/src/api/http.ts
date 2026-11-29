@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
+import { beginUpload, finishUpload, setUploadPercent } from '@/api/uploadProgress'
 
 const http = axios.create({ timeout: 15000 })
 
@@ -45,12 +46,21 @@ export function del<T>(url: string) {
 export async function upload(file: File) {
   const form = new FormData()
   form.append('file', file)
-  const data = await http.post('/api/admin/upload', form, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-    timeout: 60000,
-  }) as { url: string; thumbnailUrl: string }
-  ElMessage.success('图片上传成功')
-  return data
+  const id = beginUpload(file.name)
+  try {
+    const data = await http.post('/api/admin/upload', form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 60000,
+      onUploadProgress: (event) => {
+        if (!event.total) return
+        setUploadPercent(id, (event.loaded * 100) / event.total)
+      },
+    }) as { url: string; thumbnailUrl: string }
+    ElMessage.success('图片上传成功')
+    return data
+  } finally {
+    finishUpload(id)
+  }
 }
 
 export async function deleteUpload(url?: string, thumbnailUrl?: string) {

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { ElMessage } from 'element-plus'
+import Clipboard from '@vicons/tabler/es/Clipboard'
 import Plus from '@vicons/tabler/es/Plus'
 import Trash from '@vicons/tabler/es/Trash'
 import ZoomIn from '@vicons/tabler/es/ZoomIn'
@@ -21,6 +23,23 @@ async function addImage(file: File) {
   const res = await upload(file)
   images.value.push({ imgUrl: res.url, thumbnailUrl: res.thumbnailUrl || res.url })
   return false
+}
+
+async function pasteImage() {
+  try {
+    const items = await navigator.clipboard.read()
+    for (const item of items) {
+      const type = item.types.find((name) => name.startsWith('image/'))
+      if (!type) continue
+      const blob = await item.getType(type)
+      const ext = type.slice(type.indexOf('/') + 1).replace('jpeg', 'jpg') || 'png'
+      await addImage(new File([blob], `paste.${ext}`, { type }))
+      return
+    }
+    ElMessage.warning('剪贴板里没有图片')
+  } catch {
+    ElMessage.warning('无法读取剪贴板图片')
+  }
 }
 
 async function removeAt(index: number) {
@@ -49,6 +68,10 @@ async function removeAt(index: number) {
         <span>上传图片</span>
       </div>
     </el-upload>
+    <button type="button" class="cover-box" @click="pasteImage">
+      <Clipboard class="cover-icon" />
+      <span>粘贴图片</span>
+    </button>
     <el-image-viewer
       v-if="previewIndex >= 0"
       :url-list="previewList"
@@ -63,6 +86,11 @@ async function removeAt(index: number) {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+button.cover-box {
+  padding: 0;
+  font: inherit;
 }
 
 .cover-box {
