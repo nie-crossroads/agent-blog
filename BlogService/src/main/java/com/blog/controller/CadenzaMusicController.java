@@ -54,7 +54,7 @@ public class CadenzaMusicController {
 
     @PostMapping("/music")
     public ResponseEntity<Long> save(@Valid @RequestBody CadenzaMusicRequest request, HttpServletRequest http) {
-        int platformId = assertToken(http);
+        assertToken(http);
         Music music = new Music();
         music.setName(request.getName());
         music.setAuthor(request.getAuthor());
@@ -62,18 +62,18 @@ public class CadenzaMusicController {
         music.setCover(request.getCover());
         music.setStatus(request.getStatus());
         Long[] id = new Long[1];
-        LogService.runBound(platformId, () -> id[0] = musicService.saveFromCadenza(music));
+        LogService.runBound(CadenzaTokens.MUSIC_PLATFORM_ID, () -> id[0] = musicService.saveFromCadenza(music));
         return ResponseEntity.ok(id[0]);
     }
 
-    private int assertToken(HttpServletRequest request) {
+    private void assertToken(HttpServletRequest request) {
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         String presented = "";
         if (header != null && header.regionMatches(true, 0, "Bearer ", 0, 7)) {
             presented = header.substring(7).trim();
         }
         try {
-            return CadenzaTokens.verify(rootKey, presented, revoked, Instant.now().getEpochSecond());
+            CadenzaTokens.verify(rootKey, presented, revoked, Instant.now().getEpochSecond());
         } catch (IllegalArgumentException ex) {
             LogService.runBound(CadenzaTokens.MUSIC_PLATFORM_ID, () -> logService.recordFail("添加音乐", ErrorCode.CADENZA_TOKEN_INVALID.getMessage()));
             throw new BizException(ErrorCode.CADENZA_TOKEN_INVALID);
