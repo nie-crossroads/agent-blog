@@ -15,6 +15,8 @@ import java.util.List;
 public class MusicService {
     @Resource
     private MusicMapper musicMapper;
+    @Resource
+    private LogService logService;
 
     public List<Music> list() {
         return musicMapper.selectAll();
@@ -32,12 +34,16 @@ public class MusicService {
         music.setUrl(music.getUrl().trim());
         music.setCover(trimToNull(music.getCover()));
         if (music.getStatus() != null && music.getStatus() != 0 && music.getStatus() != 1) {
+            logService.recordFail("添加音乐", ErrorCode.PARAM_INVALID.getMessage());
             throw new BizException(ErrorCode.PARAM_INVALID);
         }
         if (musicMapper.countByNameAndAuthor(music.getName(), music.getAuthor()) > 0) {
+            logService.recordFail("添加音乐", ErrorCode.MUSIC_EXISTS.getMessage());
             throw new BizException(ErrorCode.MUSIC_EXISTS);
         }
-        return save(music);
+        Long id = save(music);
+        logService.record("添加音乐", "成功", musicLabel(music));
+        return id;
     }
 
     public Long save(Music music) {
@@ -60,6 +66,13 @@ public class MusicService {
 
     public void delete(Long id) {
         musicMapper.deleteById(id);
+    }
+
+    private static String musicLabel(Music music) {
+        if (!StringUtils.hasText(music.getAuthor())) {
+            return music.getName();
+        }
+        return music.getName() + " / " + music.getAuthor();
     }
 
     private static String trimToNull(String value) {

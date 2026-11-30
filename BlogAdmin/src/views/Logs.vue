@@ -18,7 +18,10 @@ function resetFilters() {
 }
 
 function sourceText(_row: unknown, _column: unknown, value: number) {
-  return value === 0 ? '前台' : '后台'
+  if (value === 0) return '前台'
+  if (value === 1) return '后台'
+  if (value === 33) return 'cadenza-音乐'
+  return value == null ? '' : String(value)
 }
 
 onMounted(load)

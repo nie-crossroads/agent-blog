@@ -17,6 +17,8 @@ import java.util.Set;
  */
 public final class CadenzaTokens {
     public static final int MIN_PLATFORM_ID = 32;
+    /** 音乐网站。平台 id 从 {@link #MIN_PLATFORM_ID} 起，本服务为 33。 */
+    public static final int MUSIC_PLATFORM_ID = 33;
 
     private static final String PREFIX = "v1.";
     private static final int IV_LEN = 12;
