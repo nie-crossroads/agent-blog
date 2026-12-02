@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import AppWindow from '@vicons/tabler/es/AppWindow'
 import Check from '@vicons/tabler/es/Check'
 import Globe from '@vicons/tabler/es/Globe'
-import Login from '@vicons/tabler/es/Login'
 import BrandGithub from '@vicons/tabler/es/BrandGithub'
 import LayoutSidebarLeftCollapse from '@vicons/tabler/es/LayoutSidebarLeftCollapse'
 import LayoutSidebarLeftExpand from '@vicons/tabler/es/LayoutSidebarLeftExpand'
@@ -24,40 +22,13 @@ const theme = useThemeStore()
 const settingsOpen = ref(false)
 const sitesOpen = ref(false)
 
-const blogIcon = `${import.meta.env.BASE_URL}crossroads.ico`
 const GITHUB_URL = 'https://github.com/nie-crossroads'
 
-type SiteKind = 'front' | 'login'
-
-function siteLink(kind: SiteKind, label: string, url: string | undefined) {
-  const value = url?.trim()
-  if (!value) return []
-  return [{ kind, label, url: value }]
-}
-
-const siteGroups = [
-  {
-    name: '博客',
-    icon: blogIcon,
-    links: siteLink('front', '前台', import.meta.env.VITE_SITE_BLOG_URL),
-  },
-  {
-    name: 'Cadenza',
-    icon: cadenzaIcon,
-    links: [
-      ...siteLink('front', '前台', import.meta.env.VITE_SITE_CADENZA_URL),
-      ...siteLink('login', '登录页', import.meta.env.VITE_SITE_CADENZA_LOGIN_URL),
-    ],
-  },
-  {
-    name: 'ClipBridge',
-    icon: clipbridgeIcon,
-    links: [
-      ...siteLink('front', '前台', import.meta.env.VITE_SITE_CLIPBRIDGE_URL),
-      ...siteLink('login', '登录页', import.meta.env.VITE_SITE_CLIPBRIDGE_LOGIN_URL),
-    ],
-  },
-].filter((group) => group.links.length > 0)
+const sites = [
+  { name: '博客', icon: `${import.meta.env.BASE_URL}crossroads.ico`, url: 'https://crossroads.net.cn' },
+  { name: 'Cadenza', icon: cadenzaIcon, url: 'https://cadenza.crossroads.net.cn' },
+  { name: 'ClipBridge', icon: clipbridgeIcon, url: 'https://clipbridge.crossroads.net.cn' },
+]
 
 const activeMenu = computed(() => {
   if (route.path.startsWith('/articles/edit')) return '/articles'
@@ -182,31 +153,20 @@ function onAvatarCommand(command: string) {
     </el-container>
   </el-container>
 
-  <el-dialog v-model="sitesOpen" class="site-jump-dialog" title="网站跳转" width="320px" align-center append-to-body>
-    <div class="site-list">
-      <section v-for="group in siteGroups" :key="group.name" class="site-group">
-        <div class="site-head">
-          <img class="site-icon" :src="group.icon" :alt="group.name" />
-          <span>{{ group.name }}</span>
-        </div>
-        <div class="site-actions">
-          <a
-            v-for="link in group.links"
-            :key="link.url"
-            class="site-tile"
-            :href="link.url"
-            target="_blank"
-            rel="noreferrer"
-            :title="link.label"
-          >
-            <span class="tile-mark">
-              <AppWindow v-if="link.kind === 'front'" />
-              <Login v-else />
-            </span>
-            <span class="tile-label">{{ link.label }}</span>
-          </a>
-        </div>
-      </section>
+  <el-dialog v-model="sitesOpen" class="site-jump-dialog" title="网站跳转" width="420px" align-center append-to-body>
+    <div class="site-row">
+      <a
+        v-for="site in sites"
+        :key="site.url"
+        class="site-tile"
+        :href="site.url"
+        target="_blank"
+        rel="noreferrer"
+        :title="site.name"
+      >
+        <img class="site-icon" :src="site.icon" :alt="site.name" />
+        <span class="tile-label">{{ site.name }}</span>
+      </a>
     </div>
   </el-dialog>
 
@@ -353,41 +313,10 @@ $aside-bg: #191a23;
   border-bottom: 1px solid var(--el-border-color);
 }
 
-.site-group {
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--el-fill-color-light);
-}
-
-.site-group + .site-group {
-  margin-top: 12px;
-}
-
-.site-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--el-text-color-primary);
-}
-
-.site-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  object-fit: contain;
-}
-
-.site-actions {
+.site-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-}
-
-.site-actions:has(.site-tile:only-child) {
-  grid-template-columns: 1fr;
 }
 
 .site-tile {
@@ -409,20 +338,12 @@ $aside-bg: #191a23;
   border-color: var(--el-color-primary-light-5);
 }
 
-.tile-mark {
+.site-icon {
   width: 32px;
   height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-  background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
-
-  :deep(svg) {
-    width: 20px;
-    height: 20px;
-  }
+  border-radius: 8px;
+  object-fit: contain;
+  display: block;
 }
 
 .tile-label {
