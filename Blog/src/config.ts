@@ -4,7 +4,7 @@ export const siteConfig = {
   subtitle: '朝花夕拾',
   author: '长路漫漫',
   bio: '记录技术、生活与沿途风景',
-  github: 'https://github.com/dreams-under-the-starry-sky/agent-blog',
+  github: 'https://github.com/nie-crossroads',
   startDate: '2025-04-09',
   msgAvator: 'https://myqc.net.cn/blog/head-picture.jpg',
   siteAvator: 'https://myqc.net.cn/blog/site-avatar.jpg'

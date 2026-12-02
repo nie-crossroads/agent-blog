@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import AppWindow from '@vicons/tabler/es/AppWindow'
 import Check from '@vicons/tabler/es/Check'
 import Globe from '@vicons/tabler/es/Globe'
+import Login from '@vicons/tabler/es/Login'
 import BrandGithub from '@vicons/tabler/es/BrandGithub'
 import LayoutSidebarLeftCollapse from '@vicons/tabler/es/LayoutSidebarLeftCollapse'
 import LayoutSidebarLeftExpand from '@vicons/tabler/es/LayoutSidebarLeftExpand'
@@ -12,15 +14,50 @@ import { THEME_COLORS, useThemeStore } from '@/stores/theme'
 import { findMenuLeaf, menus } from './menus'
 import UploadProgress from '@/components/UploadProgress.vue'
 import avatarImg from '@/assets/siteAvatar.jpg'
+import cadenzaIcon from '@/assets/sites/cadenza.svg'
+import clipbridgeIcon from '@/assets/sites/clipbridge.svg'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const theme = useThemeStore()
 const settingsOpen = ref(false)
+const sitesOpen = ref(false)
 
-const FRONT_URL = `https://crossroads.net.cn`
-const GITHUB_URL = 'https://github.com/dreams-under-the-starry-sky/agent-blog'
+const blogIcon = `${import.meta.env.BASE_URL}crossroads.ico`
+const GITHUB_URL = 'https://github.com/nie-crossroads'
+
+type SiteKind = 'front' | 'login'
+
+function siteLink(kind: SiteKind, label: string, url: string | undefined) {
+  const value = url?.trim()
+  if (!value) return []
+  return [{ kind, label, url: value }]
+}
+
+const siteGroups = [
+  {
+    name: '博客',
+    icon: blogIcon,
+    links: siteLink('front', '前台', import.meta.env.VITE_SITE_BLOG_URL),
+  },
+  {
+    name: 'Cadenza',
+    icon: cadenzaIcon,
+    links: [
+      ...siteLink('front', '前台', import.meta.env.VITE_SITE_CADENZA_URL),
+      ...siteLink('login', '登录页', import.meta.env.VITE_SITE_CADENZA_LOGIN_URL),
+    ],
+  },
+  {
+    name: 'ClipBridge',
+    icon: clipbridgeIcon,
+    links: [
+      ...siteLink('front', '前台', import.meta.env.VITE_SITE_CLIPBRIDGE_URL),
+      ...siteLink('login', '登录页', import.meta.env.VITE_SITE_CLIPBRIDGE_LOGIN_URL),
+    ],
+  },
+].filter((group) => group.links.length > 0)
 
 const activeMenu = computed(() => {
   if (route.path.startsWith('/articles/edit')) return '/articles'
@@ -117,9 +154,9 @@ function onAvatarCommand(command: string) {
           </el-breadcrumb>
         </div>
         <div class="header-right">
-          <a class="icon-btn" :href="FRONT_URL" target="_blank" rel="noreferrer" title="跳转前台">
+          <button class="icon-btn" type="button" title="网站跳转" @click="sitesOpen = true">
             <Globe />
-          </a>
+          </button>
           <a class="icon-btn" :href="GITHUB_URL" target="_blank" rel="noreferrer" title="GitHub">
             <BrandGithub />
           </a>
@@ -144,6 +181,34 @@ function onAvatarCommand(command: string) {
       <UploadProgress />
     </el-container>
   </el-container>
+
+  <el-dialog v-model="sitesOpen" class="site-jump-dialog" title="网站跳转" width="320px" align-center append-to-body>
+    <div class="site-list">
+      <section v-for="group in siteGroups" :key="group.name" class="site-group">
+        <div class="site-head">
+          <img class="site-icon" :src="group.icon" :alt="group.name" />
+          <span>{{ group.name }}</span>
+        </div>
+        <div class="site-actions">
+          <a
+            v-for="link in group.links"
+            :key="link.url"
+            class="site-tile"
+            :href="link.url"
+            target="_blank"
+            rel="noreferrer"
+            :title="link.label"
+          >
+            <span class="tile-mark">
+              <AppWindow v-if="link.kind === 'front'" />
+              <Login v-else />
+            </span>
+            <span class="tile-label">{{ link.label }}</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </el-dialog>
 
   <el-drawer v-model="settingsOpen" title="布局设置" size="300px" append-to-body>
     <div class="drawer-block">
@@ -283,9 +348,86 @@ $aside-bg: #191a23;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
+  padding: 0 20px 0 16px;
   background: var(--el-bg-color);
   border-bottom: 1px solid var(--el-border-color);
+}
+
+.site-group {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--el-fill-color-light);
+}
+
+.site-group + .site-group {
+  margin-top: 12px;
+}
+
+.site-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.site-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.site-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.site-actions:has(.site-tile:only-child) {
+  grid-template-columns: 1fr;
+}
+
+.site-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 68px;
+  border-radius: 10px;
+  background: var(--el-bg-color);
+  color: var(--el-text-color-regular);
+  text-decoration: none;
+  border: 1px solid var(--el-border-color-lighter);
+}
+
+.site-tile:hover {
+  color: var(--el-color-primary);
+  border-color: var(--el-color-primary-light-5);
+}
+
+.tile-mark {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+
+  :deep(svg) {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.tile-label {
+  font-size: 13px;
+  line-height: 1;
 }
 
 .header-left,
